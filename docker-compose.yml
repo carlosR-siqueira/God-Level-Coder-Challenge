@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: challenge_db
+      POSTGRES_USER: challenge
+      POSTGRES_PASSWORD: challenge_2024
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./nola-god-level/database-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+
+  backend:
+    build:
+      context: ./backend
+    command: npm run start:dev
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USERNAME: challenge
+      DB_PASSWORD: challenge_2024
+      DB_NAME: challenge_db
+      JWT_SECRET: supersecret_dev_key
+      NODE_ENV: development
+    ports:
+      - "3001:3001"
+    depends_on:
+      - db
+
+  data-generator:
+    image: python:3.11-alpine
+    working_dir: /gen
+    volumes:
+      - ./nola-god-level:/gen
+    environment:
+      DATABASE_URL: postgresql://challenge:challenge_2024@db:5432/challenge_db
+    command: >
+      sh -c "pip install -r requirements.txt && \
+      python generate_data.py --db-url postgresql://challenge:challenge_2024@db:5432/challenge_db"
+    depends_on:
+      - db
+    profiles:
+      - tools
+
+  frontend:
+    build:
+      context: ./frontend
+    command: npm run dev
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+    driver: local
+
+

@@ -1,0 +1,33 @@
+import { Channel } from './channel.entity';
+import { Customer } from '../../customers/entities/customer.entity';
+import { Store } from './store.entity';
+import { SaleItem } from './sale-item.entity';
+export declare class Sale {
+    id: number;
+    storeId: number;
+    store: Store;
+    subBrandId: number;
+    customerId: number;
+    customer: Customer;
+    channelId: number;
+    channel: Channel;
+    codSale1: string;
+    codSale2: string;
+    createdAt: Date;
+    customerName: string;
+    saleStatusDesc: string;
+    totalAmountItems: number;
+    totalDiscount: number;
+    totalIncrease: number;
+    deliveryFee: number;
+    serviceTaxFee: number;
+    totalAmount: number;
+    valuePaid: number;
+    productionSeconds: number;
+    deliverySeconds: number;
+    peopleQuantity: number;
+    discountReason: string;
+    increaseReason: string;
+    origin: string;
+    items: SaleItem[];
+}
